@@ -26,7 +26,6 @@ import {
   X,
   ChevronRight,
   ShieldCheck,
-  ShieldAlert,
   Store,
   LogOut,
   ExternalLink,
@@ -513,55 +512,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     );
   });
 
-  // Super Admin is explicitly restricted from accessing or operating the Merchant Admin panel
-  if (user?.role === 'superadmin') {
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden text-center animate-in fade-in zoom-in-95 duration-150">
-          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-600 to-indigo-600" />
-          <div className="size-16 bg-purple-50 text-purple-700 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-purple-200 shadow-inner">
-            <ShieldAlert className="size-8" />
-          </div>
-          <span className="px-3 py-1 rounded-full bg-purple-50 text-purple-800 text-[10px] font-extrabold uppercase tracking-widest border border-purple-200">
-            Portal Access Restricted
-          </span>
-          <h1 className="text-2xl font-black text-slate-900 mt-3 mb-2 tracking-tight">
-            Super Admin Access Restricted
-          </h1>
-          <p className="text-xs text-slate-600 leading-relaxed mb-6">
-            Super Admin accounts cannot operate within or log into the Merchant Admin panel. Platform master governance and merchant verification are handled exclusively in the Super Admin Console.
-          </p>
-
-          <div className="space-y-3">
-            <button
-              onClick={() => onNavigate('super-admin')}
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
-            >
-              <ShieldCheck className="size-4" />
-              <span>Go to Super Admin Console</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('home')}
-              className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Customer Storefront
-            </button>
-
-            <button
-              onClick={logout}
-              className="w-full py-2.5 text-xs text-rose-600 hover:text-rose-700 font-medium transition-colors cursor-pointer"
-            >
-              Sign Out of Super Admin
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Security Gate & Onboarding Gateway on /admin
+  // Security Gate & Onboarding Gateway on /admin (keep Super Admin sessions isolated without exposing Super Admin links)
   if (!isAdmin) {
+    const merchantPortalUser = user && user.role !== 'superadmin' ? user : null;
+
     const handleDirectAdminLogin = async (e: React.FormEvent) => {
       e.preventDefault();
       setAdminLoginError('');
@@ -620,7 +574,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return;
       }
 
-      if (!user && (!applicantName.trim() || !applicantEmail.trim() || !applicantPassword.trim())) {
+      if (!merchantPortalUser && (!applicantName.trim() || !applicantEmail.trim() || !applicantPassword.trim())) {
         showToast('Account credentials required', {
           message: 'Provide name, work email, and password to create your seller account.',
           type: 'error',
@@ -638,9 +592,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           phone: phone.trim(),
           businessAddress: businessAddress.trim(),
           description: description.trim(),
-          email: !user ? applicantEmail.trim() : undefined,
-          name: !user ? applicantName.trim() : undefined,
-          password: !user ? applicantPassword.trim() : undefined,
+          email: !merchantPortalUser ? applicantEmail.trim() : undefined,
+          name: !merchantPortalUser ? applicantName.trim() : undefined,
+          password: !merchantPortalUser ? applicantPassword.trim() : undefined,
         });
 
         setExistingApp(res.application);
@@ -709,11 +663,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               ← Customer Storefront
             </button>
 
-            {user ? (
+            {merchantPortalUser ? (
               <div className="flex items-center gap-2">
                 <div className="hidden sm:flex flex-col text-right">
-                  <span className="text-[11px] font-bold text-slate-900 leading-tight">{user.name}</span>
-                  <span className="text-[10px] text-slate-500 font-mono leading-tight">{user.email}</span>
+                  <span className="text-[11px] font-bold text-slate-900 leading-tight">{merchantPortalUser.name}</span>
+                  <span className="text-[10px] text-slate-500 font-mono leading-tight">{merchantPortalUser.email}</span>
                 </div>
                 <button
                   onClick={logout}
@@ -1049,7 +1003,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <form onSubmit={handleApplySellerSubmit} className="space-y-5">
                     {/* Guest account creation fields if not logged in */}
-                    {!user && (
+                    {!merchantPortalUser && (
                       <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                         <div className="flex items-center gap-2 text-slate-900 text-xs font-bold">
                           <UserIcon className="size-4 text-[#008060]" />

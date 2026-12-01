@@ -12,7 +12,6 @@ import {
   ShoppingCart,
   Heart,
   User as UserIcon,
-  ShieldCheck,
   Menu,
   X,
   ChevronDown,
@@ -49,7 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   products,
   onOpenAuthModal,
 }) => {
-  const { user, isAuthenticated, isAdmin, isSuperAdmin, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { totalItemsCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { t, tCategory } = useTranslation();
@@ -107,34 +106,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs print:hidden">
       {/* Administrative Session Notice Banner for Storefront */}
-      {user?.role === 'superadmin' && (
-        <div className="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-inner border-b border-purple-800">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-purple-500/30 text-purple-200 text-[10px] font-black uppercase tracking-wider border border-purple-400/30">
-              Super Admin Active
-            </span>
-            <span className="text-purple-100">
-              Signed in as <strong>{user.email}</strong>. Storefront shopping is restricted to customer accounts.
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onNavigate('super-admin')}
-              className="px-3 py-1 bg-white text-purple-950 font-bold rounded-lg hover:bg-purple-50 transition-colors cursor-pointer text-xs flex items-center gap-1.5 shadow-xs"
-            >
-              <ShieldCheck className="size-3.5 text-purple-700" />
-              <span>Go to Super Admin Console</span>
-            </button>
-            <button
-              onClick={() => { void logout(); }}
-              className="px-3 py-1 bg-purple-900/80 hover:bg-purple-800 text-purple-200 font-semibold rounded-lg transition-colors cursor-pointer text-xs"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-      )}
-
       {user?.role === 'admin' && (
         <div className="bg-[#004c3f] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-inner border-b border-emerald-800">
           <div className="flex items-center gap-2">
