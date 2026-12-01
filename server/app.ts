@@ -20,10 +20,12 @@ import { newsletterRouter } from './modules/newsletter/newsletterRoutes.js';
 import { paymentRouter } from './modules/payments/paymentRoutes.js';
 import { superAdminRouter } from './modules/superadmin/superAdminRoutes.js';
 import { csrfProtection } from './middleware/csrf.js';
+import { getAllowedOrigins } from './security/requestPolicy.js';
 
 export function createApp() {
   const env = getEnv();
   const app = express();
+  const allowedOrigins = getAllowedOrigins(env.CLIENT_ORIGIN, env.NODE_ENV);
 
   // Request ID middleware
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -63,17 +65,14 @@ export function createApp() {
   // CORS configuration
   app.use(
     cors({
-      origin: [env.CLIENT_ORIGIN, ...(env.NODE_ENV === 'production' ? [] : ['http://localhost:3000', 'http://127.0.0.1:3000'])],
+      origin: allowedOrigins,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'x-request-id', 'idempotency-key', 'x-csrf-token', 'x-xsrf-token'],
     })
   );
 
-  app.use(csrfProtection([
-    env.CLIENT_ORIGIN,
-    ...(env.NODE_ENV === 'production' ? [] : ['http://localhost:3000', 'http://127.0.0.1:3000']),
-  ]));
+  app.use(csrfProtection(allowedOrigins));
 
   // Cookie parser
   app.use(cookieParser());

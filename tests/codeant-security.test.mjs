@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPositiveQuantity, sanitizeCart } from '../src/utils/cartValidation.ts';
-import { isSafeApiRequest } from '../server/security/requestPolicy.ts';
+import { getAllowedOrigins, isSafeApiRequest } from '../server/security/requestPolicy.ts';
 
 const item = (quantity = 1, stock = 3, price = 10) => ({
   id: 'cart-a', product: { id: 'product-a', stock, price }, quantity,
@@ -60,4 +60,17 @@ test('safe read requests remain available to anonymous browsers', () => {
   for (const method of ['GET', 'HEAD', 'OPTIONS']) {
     assert.equal(isSafeApiRequest(method, '/api/products', {}, origins), true);
   }
+});
+
+test('getAllowedOrigins normalizes trailing slashes, comma lists, and Vercel preview/prod URLs', () => {
+  const allowed = getAllowedOrigins(
+    'https://inbox-ecommerce-store.vercel.app/, https://custom.example.com/',
+    'production',
+    ['inbox-ecommerce-store.vercel.app', 'inbox-ecommerce-store-git-main.vercel.app', undefined],
+  );
+  assert.deepEqual(allowed, [
+    'https://inbox-ecommerce-store.vercel.app',
+    'https://custom.example.com',
+    'https://inbox-ecommerce-store-git-main.vercel.app',
+  ]);
 });
